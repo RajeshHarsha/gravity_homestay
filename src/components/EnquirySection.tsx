@@ -3,26 +3,54 @@
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { toast } from 'react-hot-toast';
 import { Send, Calendar, Users, Bed } from 'lucide-react';
 import Image from 'next/image';
 import { cn, openGmail } from '@/lib/utils';
 
-interface EnquiryFormData {
-  fullName: string;
-  phone: string;
-  email: string;
-  roomType?: string;
-  checkIn: string;
-  checkOut: string;
-  guests: string;
-  specialRequest: string;
-}
+// Zod schema for form validation
+const enquirySchema = z.object({
+  fullName: z.string()
+    .min(2, 'Name must be at least 2 characters')
+    .max(50, 'Name must not exceed 50 characters')
+    .regex(/^[a-zA-Z\s]+$/, 'Name should only contain letters and spaces')
+    .transform((val) => val.trim().replace(/[\n\r\t]/g, ' ')),
+  phone: z.string()
+    .regex(/^[6-9]\d{9}$/, 'Please enter a valid 10-digit Indian phone number')
+    .transform((val) => val.replace(/\D/g, '')),
+  email: z.string()
+    .email('Please enter a valid email')
+    .optional()
+    .or(z.literal(''))
+    .transform((val) => val?.trim() || ''),
+  roomType: z.string().optional(),
+  checkIn: z.string()
+    .refine((val) => new Date(val) >= new Date(new Date().toISOString().split('T')[0]), 
+      'Check-in date cannot be in the past'),
+  checkOut: z.string()
+    .refine((val) => new Date(val) >= new Date(new Date().toISOString().split('T')[0]), 
+      'Check-out date cannot be in the past'),
+  guests: z.string().optional(),
+  specialRequest: z.string()
+    .max(500, 'Special request must not exceed 500 characters')
+    .optional()
+    .or(z.literal(''))
+    .transform((val) => val?.trim().replace(/[\n\r\t]/g, ' ') || ''),
+  honeypot: z.string().max(0, 'Bot detected').optional(),
+});
+
+// Input type (before transformation)
+type EnquiryFormInput = z.input<typeof enquirySchema>;
+// Output type (after transformation)
+type EnquiryFormData = z.output<typeof enquirySchema>;
 
 export default function EnquirySection() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [totalDays, setTotalDays] = useState<number | null>(null);
+  const [cooldown, setCooldown] = useState(false);
   
   // Get today's date in YYYY-MM-DD format for min attribute
   const today = new Date().toISOString().split('T')[0];
@@ -34,7 +62,9 @@ export default function EnquirySection() {
     reset,
     watch,
     setValue,
-  } = useForm<EnquiryFormData>();
+  } = useForm<EnquiryFormInput, any, EnquiryFormData>({
+    resolver: zodResolver(enquirySchema),
+  });
 
   // Listen for room selection from Room cards
   useEffect(() => {
@@ -66,46 +96,83 @@ export default function EnquirySection() {
     }
   }, [checkIn, checkOut]);
 
-  const WHATSAPP_NUMBER = '918886222497'; // Replace with actual WhatsApp number
+  // WhatsApp number from environment variable (digits-only normalization)
+  const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '918886222497').replace(/\D/g, '');
+
+  // Sanitize input by removing control characters and trimming
+  const sanitizeInput = (value: string): string => {
+    return value
+      .trim()
+      .replace(/[\n\r\t]/g, ' ') // Replace newlines/tabs with spaces
+      .replace(/[\x00-\x1F\x7F]/g, ''); // Remove control characters
+  };
 
   const onSubmit = async (data: EnquiryFormData) => {
+    // Check honeypot field - if populated, silently ignore (bot detection)
+    if (data.honeypot) {
+      // Silently return without showing error to avoid tipping off bots
+      setIsSubmitting(false);
+      return;
+    }
+
+    // Check cooldown - client-side rate limiting (UX/basic filtering only)
+    if (cooldown) {
+      toast.error('Please wait before submitting again');
+      return;
+    }
+
     setIsSubmitting(true);
+    setCooldown(true);
     
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    // Sanitize all user inputs
+    const sanitizedData = {
+      ...data,
+      fullName: sanitizeInput(data.fullName),
+      phone: data.phone.replace(/\D/g, ''), // Digits only
+      email: data.email ? sanitizeInput(data.email) : '',
+      specialRequest: data.specialRequest ? sanitizeInput(data.specialRequest) : '',
+    };
     
     // Create WhatsApp message
     const message = `
 *New Enquiry - Gravity Homestays*
 
-*Room Type:* ${data.roomType || 'Not specified'}
-*Name:* ${data.fullName}
-*Phone:* ${data.phone}
-*Email:* ${data.email || 'N/A'}
+*Room Type:* ${sanitizedData.roomType || 'Not specified'}
+*Name:* ${sanitizedData.fullName}
+*Phone:* ${sanitizedData.phone}
+*Email:* ${sanitizedData.email || 'N/A'}
 
-*Stay Duration:* ${data.checkIn} to ${data.checkOut}
+*Stay Duration:* ${sanitizedData.checkIn} to ${sanitizedData.checkOut}
 *Total Days:* ${totalDays || 'N/A'}
-*Guests:* ${data.guests || 'Not specified'}
+*Guests:* ${sanitizedData.guests || 'Not specified'}
 
 *Special Request:*
-${data.specialRequest || 'None'}
+${sanitizedData.specialRequest || 'None'}
     `.trim();
 
-    // Open WhatsApp with the message
+    // Safely build WhatsApp URL with encodeURIComponent
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
 
     setIsSuccess(true);
     toast.success('Enquiry submitted successfully!');
     reset();
     setTotalDays(null);
     
-    setTimeout(() => setIsSuccess(false), 3000);
+    // Reset cooldown after 30 seconds (client-side UX only)
+    setTimeout(() => {
+      setCooldown(false);
+      setIsSuccess(false);
+    }, 30000);
+    
     setIsSubmitting(false);
   };
 
   const handleWhatsAppClick = () => {
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}`, '_blank');
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}`, '_blank', 'noopener,noreferrer');
   };
 
   const handleCallClick = () => {
@@ -173,9 +240,10 @@ ${data.specialRequest || 'None'}
                   <label htmlFor="fullName" className="text-sm text-text-secondary">Full Name</label>
                   <input
                     id="fullName"
-                    {...register('fullName', { required: 'Name is required' })}
+                    {...register('fullName')}
                     placeholder="John Doe"
                     autoComplete="name"
+                    maxLength={50}
                     className={cn(
                       "w-full px-4 py-3 bg-secondary-bg/50 border border-accent-gold/30 rounded-lg",
                       "text-text-primary placeholder:text-text-secondary/30",
@@ -194,10 +262,11 @@ ${data.specialRequest || 'None'}
                   <label htmlFor="phone" className="text-sm text-text-secondary">Phone</label>
                   <input
                     id="phone"
-                    {...register('phone', { required: 'Phone is required' })}
-                    placeholder="+91 98765 43210"
+                    {...register('phone')}
+                    placeholder="9876543210"
                     autoComplete="tel"
                     type="tel"
+                    maxLength={10}
                     className={cn(
                       "w-full px-4 py-3 bg-secondary-bg/50 border border-accent-gold/30 rounded-lg",
                       "text-text-primary placeholder:text-text-secondary/30",
@@ -215,7 +284,7 @@ ${data.specialRequest || 'None'}
 
               {/* Email */}
               <div className="space-y-2">
-                <label htmlFor="email" className="text-sm text-text-secondary">Email</label>
+                <label htmlFor="email" className="text-sm text-text-secondary">Email (Optional)</label>
                 <input
                   id="email"
                   {...register('email')}
@@ -225,7 +294,8 @@ ${data.specialRequest || 'None'}
                   className={cn(
                     "w-full px-4 py-3 bg-secondary-bg/50 border border-accent-gold/30 rounded-lg",
                     "text-text-primary placeholder:text-text-secondary/30",
-                    "focus:border-accent-gold/50 focus:outline-none focus:ring-2 focus:ring-accent-gold/20 transition-colors"
+                    "focus:border-accent-gold/50 focus:outline-none focus:ring-2 focus:ring-accent-gold/20 transition-colors",
+                    errors.email && "border-red-500/50"
                   )}
                   aria-invalid={errors.email ? 'true' : 'false'}
                   aria-describedby={errors.email ? 'email-error' : undefined}
@@ -246,14 +316,7 @@ ${data.specialRequest || 'None'}
                     id="checkIn"
                     type="date"
                     min={today}
-                    {...register('checkIn', {
-                      required: 'Check-in date is required',
-                      validate: (value) => {
-                        const selectedDate = new Date(value);
-                        const currentDate = new Date(today);
-                        return selectedDate >= currentDate || 'Check-in date cannot be in the past';
-                      }
-                    })}
+                    {...register('checkIn')}
                     className={cn(
                       "w-full px-4 py-3 bg-secondary-bg/50 border border-accent-gold/30 rounded-lg",
                       "text-text-primary",
@@ -277,15 +340,7 @@ ${data.specialRequest || 'None'}
                     id="checkOut"
                     type="date"
                     min={checkIn || today}
-                    {...register('checkOut', {
-                      required: 'Check-out date is required',
-                      validate: (value) => {
-                        const selectedDate = new Date(value);
-                        const currentDate = new Date(today);
-                        const checkInDate = checkIn ? new Date(checkIn) : currentDate;
-                        return selectedDate >= checkInDate || 'Check-out date must be after check-in date';
-                      }
-                    })}
+                    {...register('checkOut')}
                     className={cn(
                       "w-full px-4 py-3 bg-secondary-bg/50 border border-accent-gold/30 rounded-lg",
                       "text-text-primary",
@@ -381,10 +436,20 @@ ${data.specialRequest || 'None'}
                 />
               </div>
 
+              {/* Honeypot field - hidden from users, bots often fill it */}
+              <input
+                type="text"
+                {...register('honeypot')}
+                className="hidden"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+              />
+
               {/* Submit button */}
               <motion.button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || cooldown}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 className="w-full py-4 bg-accent-gold text-primary-bg font-medium rounded-lg gold-glow transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
@@ -393,6 +458,11 @@ ${data.specialRequest || 'None'}
                   <>
                     <div className="w-5 h-5 border-2 border-primary-bg/30 border-t-primary-bg rounded-full animate-spin" />
                     Sending...
+                  </>
+                ) : cooldown ? (
+                  <>
+                    <Send className="w-5 h-5" />
+                    Please wait...
                   </>
                 ) : (
                   <>
