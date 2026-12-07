@@ -18,14 +18,6 @@ export default function Hero() {
         delay: 0.5,
       });
 
-      gsap.from('.hero-subtitle', {
-        y: 50,
-        opacity: 0,
-        duration: 1.2,
-        ease: 'power3.out',
-        delay: 0.8,
-      });
-
       gsap.from('.hero-button', {
         y: 30,
         opacity: 0,
@@ -77,12 +69,31 @@ export default function Hero() {
           <span className="text-accent-gold font-medium">That Feels Like Home</span>
         </h2>
 
-        {/* Subtitle */}
-        <p className="hero-subtitle text-sm sm:text-base md:text-lg lg:text-xl text-white/85 max-w-2xl mx-auto mb-8 md:mb-12 leading-relaxed px-4">
-          Home stays crafted with warmth, comfort, and timeless elegance.
-          <br className="hidden sm:block" />
-          Where every moment becomes a cherished memory.
-        </p>
+        {/* Suitable for section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.5, duration: 0.8 }}
+          className="mb-6 md:mb-8 px-4"
+        >
+          <p className="text-white text-xs sm:text-sm md:text-base font-light tracking-wide">
+            <span className="text-accent-gold font-medium">Suitable for :</span>
+            <span className="mx-2 text-white/60">|</span>
+            Families & Family Vacations
+            <span className="mx-2 text-white/60">|</span>
+            Corporate Professionals & Business Travellers
+            <span className="mx-2 text-white/60">|</span>
+            Tourists & Holiday Travellers
+            <span className="mx-2 text-white/60">|</span>
+            Couples & Weekend Getaways
+            <span className="mx-2 text-white/60">|</span>
+            Friends & Group Travellers
+            <span className="mx-2 text-white/60">|</span>
+            NRI & Visiting Guests
+            <span className="mx-2 text-white/60">|</span>
+            Wedding & Family Function Guests
+          </p>
+        </motion.div>
 
         {/* CTA Buttons */}
         <div className="hero-button flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center w-full px-4 mb-16 md:mb-24">

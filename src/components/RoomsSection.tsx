@@ -7,30 +7,43 @@ const rooms = [
   {
     title: 'Deluxe Room',
     description: 'Spacious and elegantly designed room with premium amenities for a luxurious experience.',
-    price: '₹3,000',
     amenities: ['WiFi', 'AC', 'TV', 'Geyser'],
-    image: 'https://www.parkregiskriskin.ae/wp-content/uploads/2020/07/room-deluxe-queen-2520x1400.jpg',
+    images: [
+      '/images/DeluxeRoom/img1.jpeg',
+      '/images/DeluxeRoom/img2.jpeg',
+    ],
   },
   {
     title: 'Executive Room',
     description: 'Sophisticated and comfortable room featuring dedicated work space and upscale furnishings.',
-    price: '₹3,500',
     amenities: ['WiFi', 'AC', 'Work Desk', 'TV'],
-    image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80',
+    images: [
+      '/images/ExecutiveRoom/img1.jpeg',
+      '/images/ExecutiveRoom/img2.jpeg',
+      '/images/ExecutiveRoom/img3.jpeg',
+    ],
   },
   {
     title: 'Suite Room',
     description: 'Lavish suite featuring a private lounge, plush master bedroom, and premium hospitality.',
-    price: '₹4,500',
     amenities: ['WiFi', 'AC', 'Living Area', 'Mini Bar'],
-    image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80',
+    images: [
+      '/images/SuiteRoom/img1.jpeg',
+      '/images/SuiteRoom/img2.jpeg',
+      '/images/SuiteRoom/img3.jpeg',
+    ],
   },
   {
     title: '2BHK',
     description: 'Fully furnished two-bedroom apartment with living hall and kitchen, ideal for families.',
-    price: '₹6,000',
     amenities: ['2 Bedrooms', 'Kitchen', 'Living Hall', 'AC'],
-    image: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1200&q=80',
+    images: [
+      '/images/2BHK/img1.jpeg',
+      '/images/2BHK/img2.jpeg',
+      '/images/2BHK/img3.jpeg',
+      '/images/2BHK/img5.jpeg',
+      '/images/2BHK/img6.jpeg',
+    ],
   },
 ];
 

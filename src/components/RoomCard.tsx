@@ -1,18 +1,20 @@
 'use client';
 
-import { Bed, Star } from 'lucide-react';
+import { Bed, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 import Image from 'next/image';
+import { useState } from 'react';
 
 interface RoomCardProps {
   title: string;
   description: string;
-  price: string;
-  image: string;
+  images: string[];
   amenities: string[];
   index: number;
 }
 
-export default function RoomCard({ title, description, price, image, amenities }: RoomCardProps) {
+export default function RoomCard({ title, description, images, amenities }: RoomCardProps) {
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
   const handleBookClick = (e: React.MouseEvent) => {
     e.preventDefault();
     // Dispatch custom event to pre-select room in EnquirySection
@@ -25,6 +27,18 @@ export default function RoomCard({ title, description, price, image, amenities }
       const y = enquirySection.getBoundingClientRect().top + window.pageYOffset + yOffset;
       window.scrollTo({ top: y, behavior: 'smooth' });
     }
+  };
+
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev + 1) % images.length);
+  };
+
+  const prevImage = () => {
+    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
+  };
+
+  const goToImage = (index: number) => {
+    setCurrentImageIndex(index);
   };
 
   return (
@@ -44,12 +58,6 @@ export default function RoomCard({ title, description, price, image, amenities }
             {title}
           </h3>
 
-          {/* Price */}
-          <div className="flex items-baseline gap-1 mb-1.5">
-            <span className="text-accent-gold font-bold text-sm sm:text-base">{price}</span>
-            <span className="text-text-secondary text-[10px] font-normal">/ day</span>
-          </div>
-
           {/* Description */}
           <p className="text-text-secondary text-[11px] sm:text-xs line-clamp-2 mb-2 leading-relaxed">
             {description}
@@ -68,18 +76,52 @@ export default function RoomCard({ title, description, price, image, amenities }
           </div>
         </div>
 
-        {/* Right column: Image with overlapping "Book" button */}
+        {/* Right column: Image carousel with overlapping "Book" button */}
         <div className="relative flex-shrink-0 flex flex-col items-center">
           <div className="relative w-28 h-24 sm:w-32 sm:h-28 rounded-xl overflow-hidden border border-navy/20 shadow-sm bg-secondary-bg">
-            {image ? (
-              <Image
-                src={image}
-                alt={`${title} at Gravity Homestays`}
-                fill
-                className="object-cover"
-                sizes="130px"
-                loading="eager"
-              />
+            {images.length > 0 ? (
+              <>
+                <Image
+                  src={images[currentImageIndex]}
+                  alt={`${title} at Gravity Homestays`}
+                  fill
+                  className="object-cover"
+                  sizes="130px"
+                  loading="eager"
+                />
+                {/* Carousel controls */}
+                {images.length > 1 && (
+                  <>
+                    <button
+                      onClick={prevImage}
+                      className="absolute left-1 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-1 rounded-full transition-colors"
+                      aria-label="Previous image"
+                    >
+                      <ChevronLeft className="w-3 h-3" />
+                    </button>
+                    <button
+                      onClick={nextImage}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-1 rounded-full transition-colors"
+                      aria-label="Next image"
+                    >
+                      <ChevronRight className="w-3 h-3" />
+                    </button>
+                    {/* Dots indicator */}
+                    <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex gap-1">
+                      {images.map((_, index) => (
+                        <button
+                          key={index}
+                          onClick={() => goToImage(index)}
+                          className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                            index === currentImageIndex ? 'bg-white' : 'bg-white/50'
+                          }`}
+                          aria-label={`Go to image ${index + 1}`}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+              </>
             ) : (
               <div className="w-full h-full flex items-center justify-center">
                 <Bed className="w-8 h-8 text-accent-gold/30" />
@@ -101,33 +143,59 @@ export default function RoomCard({ title, description, price, image, amenities }
       {/* Desktop: Vertical Card in 4-column grid */}
       <div className="hidden lg:flex flex-col justify-between h-full bg-white border-2 border-navy rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300">
         <div>
-          {/* Image */}
+          {/* Image carousel */}
           <div className="relative h-44 overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-t from-white/20 to-transparent z-10" />
             <div className="w-full h-full bg-gradient-to-br from-secondary-bg to-primary-bg relative">
-              {image ? (
-                <Image
-                  src={image}
-                  alt={`${title} at Gravity Homestays`}
-                  fill
-                  className="object-cover"
-                  sizes="25vw"
-                  loading="eager"
-                />
+              {images.length > 0 ? (
+                <>
+                  <Image
+                    src={images[currentImageIndex]}
+                    alt={`${title} at Gravity Homestays`}
+                    fill
+                    className="object-cover"
+                    sizes="25vw"
+                    loading="eager"
+                  />
+                  {/* Carousel controls */}
+                  {images.length > 1 && (
+                    <>
+                      <button
+                        onClick={prevImage}
+                        className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-1.5 rounded-full transition-colors z-20"
+                        aria-label="Previous image"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={nextImage}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-1.5 rounded-full transition-colors z-20"
+                        aria-label="Next image"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                      {/* Dots indicator */}
+                      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-20">
+                        {images.map((_, index) => (
+                          <button
+                            key={index}
+                            onClick={() => goToImage(index)}
+                            className={`w-2 h-2 rounded-full transition-colors ${
+                              index === currentImageIndex ? 'bg-white' : 'bg-white/50'
+                            }`}
+                            aria-label={`Go to image ${index + 1}`}
+                          />
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </>
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
                   <Bed className="w-8 h-8 text-accent-gold/30 mx-auto mb-1" />
                   <p className="text-text-secondary text-xs">Room Image</p>
                 </div>
               )}
-            </div>
-
-            {/* Price tag */}
-            <div className="absolute top-2.5 right-2.5 z-20">
-              <div className="bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-full shadow border border-accent-gold/20 text-center">
-                <p className="text-accent-gold font-semibold text-sm leading-tight">{price}</p>
-                <p className="text-text-secondary text-[9px]">per day</p>
-              </div>
             </div>
 
             {/* Rating */}

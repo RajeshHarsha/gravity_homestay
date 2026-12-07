@@ -4,14 +4,35 @@ import { motion } from 'framer-motion';
 import GalleryFrame from './GalleryFrame';
 
 const galleryItems = [
-  { title: 'Sunset View Suite', image: '/hero-bg.webp' },
-  { title: 'Open and spacious Terrace', image: 'https://assets.architecturaldigest.in/photos/653101334f57048204da8c23/16:9/w_1616,h_909,c_limit/Featured%20-%201620%20x%201080.png' },
-  // { title: 'Luxury Spa' },
-  // { title: 'Infinity Pool' },
-  { title: 'Private Balcony', image: 'https://cdn.mos.cms.futurecdn.net/KwhqEapsam8DHhxCDzQk9K-952-80.jpg.webp' },
-  // { title: 'Heritage Lobby' },
-  // { title: 'Night View' },
-  { title: 'Garden Path', image: 'https://st.hzcdn.com/simgs/pictures/decks/dolores-park-garden-img~1001cc8105c4f28f_14-1437-1-338f3d2.jpg' },
+  {
+    title: 'Facade and Front Office',
+    images: [
+      '/images/Forade and Front Office/img1.jpeg',
+      '/images/Forade and Front Office/img2.jpeg',
+      '/images/Forade and Front Office/img3.jpeg',
+    ],
+  },
+  {
+    title: 'Hall Area',
+    images: [
+      '/images/2BHK/img1.jpeg',
+      '/images/2BHK/img2.jpeg',
+    ],
+  },
+  {
+    title: 'Spacious Rooms',
+    images: [
+      '/images/SuiteRoom/img1.jpeg',
+      '/images/ExecutiveRoom/img3.jpeg',
+    ],
+  },
+  {
+    title: 'Kitchen and Dining',
+    images: [
+      '/images/KitchenandDining/Kitchen.jpeg',
+      '/images/KitchenandDining/Dining.jpeg',
+    ],
+  },
 ];
 
 export default function GallerySection() {

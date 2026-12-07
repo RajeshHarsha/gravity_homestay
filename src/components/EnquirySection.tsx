@@ -387,10 +387,10 @@ ${sanitizedData.specialRequest || 'None'}
                     )}
                   >
                     <option value="">Select room type</option>
-                    <option value="Deluxe Room">Deluxe Room (₹3,000/day)</option>
-                    <option value="Executive Room">Executive Room (₹3,500/day)</option>
-                    <option value="Suite Room">Suite Room (₹4,500/day)</option>
-                    <option value="2BHK">2BHK (₹6,000/day)</option>
+                    <option value="Deluxe Room">Deluxe Room</option>
+                    <option value="Executive Room">Executive Room</option>
+                    <option value="Suite Room">Suite Room</option>
+                    <option value="2BHK">2BHK</option>
                   </select>
                 </div>
 
