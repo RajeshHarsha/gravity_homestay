@@ -1,0 +1,5 @@
+# NEXT_PUBLIC_WHATSAPP_NUMBER is the public business contact number. It is
+# intentionally shown on the site and inlined into the client bundle by Next.js,
+# so it must not be treated as a secret by Netlify's secrets scanner.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_WHATSAPP_NUMBER"
