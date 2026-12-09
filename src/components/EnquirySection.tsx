@@ -9,6 +9,7 @@ import { toast } from 'react-hot-toast';
 import { Send, Calendar, Users, Bed } from 'lucide-react';
 import Image from 'next/image';
 import { cn, openGmail } from '@/lib/utils';
+import { HOTEL_WHATSAPP_NUMBER } from '@/lib/whatsapp';
 
 // Zod schema for form validation
 const enquirySchema = z.object({
@@ -95,9 +96,7 @@ export default function EnquirySection() {
       setTotalDays(null);
     }
   }, [checkIn, checkOut]);
-
-  // WhatsApp number from environment variable (digits-only normalization)
-  const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '918886222497').replace(/\D/g, '');
+  // WhatsApp number is configured centrally in src/lib/whatsapp.ts
 
   // Sanitize input by removing control characters and trimming
   const sanitizeInput = (value: string): string => {
@@ -154,7 +153,7 @@ ${sanitizedData.specialRequest || 'None'}
     `.trim();
 
     // Safely build WhatsApp URL with encodeURIComponent
-    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    const whatsappUrl = `https://wa.me/${HOTEL_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
 
     setIsSuccess(true);
@@ -172,11 +171,11 @@ ${sanitizedData.specialRequest || 'None'}
   };
 
   const handleWhatsAppClick = () => {
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://wa.me/${HOTEL_WHATSAPP_NUMBER}`, '_blank', 'noopener,noreferrer');
   };
 
   const handleCallClick = () => {
-    window.open(`tel:${WHATSAPP_NUMBER}`, '_self');
+    window.open(`tel:${HOTEL_WHATSAPP_NUMBER}`, '_self');
   };
 
   const handleEmailClick = () => {
