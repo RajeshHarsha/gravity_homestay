@@ -5,56 +5,47 @@ export interface PhotoCategory {
   images: string[];
 }
 
+const numbered = (folder: string, count: number) =>
+  Array.from(
+    { length: count },
+    (_, i) => `/images/${folder}/img%20(${i + 1}).jpeg`
+  );
+
 export const photoCategories: PhotoCategory[] = [
   {
     id: '2bhk',
     title: '2BHK',
     folder: '2BHK',
-    images: [
-      '/images/2BHK/img1.jpeg',
-      '/images/2BHK/img2.jpeg',
-      '/images/2BHK/img3.jpeg',
-      '/images/2BHK/img5.jpeg',
-      '/images/2BHK/img6.jpeg',
-    ],
+    images: numbered('2BHK', 20),
   },
   {
     id: 'deluxe',
     title: 'Deluxe Room',
     folder: 'DeluxeRoom',
-    images: [
-      '/images/DeluxeRoom/img1.jpeg',
-      '/images/DeluxeRoom/img2.jpeg',
-    ],
+    images: numbered('DeluxeRoom', 11),
   },
   {
     id: 'executive',
     title: 'Executive Room',
     folder: 'ExecutiveRoom',
-    images: [
-      '/images/ExecutiveRoom/img1.jpeg',
-      '/images/ExecutiveRoom/img2.jpeg',
-      '/images/ExecutiveRoom/img3.jpeg',
-    ],
+    images: numbered('ExecutiveRoom', 14),
   },
   {
     id: 'suite',
     title: 'Suite Room',
     folder: 'SuiteRoom',
-    images: [
-      '/images/SuiteRoom/img1.jpeg',
-      '/images/SuiteRoom/img2.jpeg',
-      '/images/SuiteRoom/img3.jpeg',
-    ],
+    images: numbered('SuiteRoom', 13),
   },
   {
     id: 'facade',
     title: 'Facade and Front Office',
     folder: 'Forade and Front Office',
     images: [
-      '/images/Forade and Front Office/img1.jpeg',
-      '/images/Forade and Front Office/img2.jpeg',
-      '/images/Forade and Front Office/img3.jpeg',
+      '/images/Forade%20and%20Front%20Office/img1.jpeg',
+      '/images/Forade%20and%20Front%20Office/img2.jpeg',
+      '/images/Forade%20and%20Front%20Office/img3.jpeg',
+      '/images/Forade%20and%20Front%20Office/img4.jpeg',
+      '/images/Forade%20and%20Front%20Office/img5.jpeg',
     ],
   },
   {
@@ -64,6 +55,7 @@ export const photoCategories: PhotoCategory[] = [
     images: [
       '/images/KitchenandDining/Kitchen.jpeg',
       '/images/KitchenandDining/Dining.jpeg',
+      '/images/KitchenandDining/img3.jpeg',
     ],
   },
 ];

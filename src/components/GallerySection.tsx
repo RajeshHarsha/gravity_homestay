@@ -7,23 +7,23 @@ const galleryItems = [
   {
     title: 'Facade and Front Office',
     images: [
-      '/images/Forade and Front Office/img1.jpeg',
-      '/images/Forade and Front Office/img2.jpeg',
-      '/images/Forade and Front Office/img3.jpeg',
+      '/images/Forade%20and%20Front%20Office/img1.jpeg',
+      '/images/Forade%20and%20Front%20Office/img2.jpeg',
+      '/images/Forade%20and%20Front%20Office/img3.jpeg',
     ],
   },
   {
     title: 'Hall Area',
     images: [
-      '/images/2BHK/img1.jpeg',
-      '/images/2BHK/img2.jpeg',
+      '/images/2BHK/img%20(1).jpeg',
+      '/images/2BHK/img%20(2).jpeg',
     ],
   },
   {
     title: 'Spacious Rooms',
     images: [
-      '/images/SuiteRoom/img1.jpeg',
-      '/images/ExecutiveRoom/img3.jpeg',
+      '/images/SuiteRoom/img%20(1).jpeg',
+      '/images/ExecutiveRoom/img%20(3).jpeg',
     ],
   },
   {

@@ -9,8 +9,8 @@ const rooms = [
     description: 'Spacious and elegantly designed room with premium amenities for a luxurious experience.',
     amenities: ['WiFi', 'AC', 'TV', 'Geyser'],
     images: [
-      '/images/DeluxeRoom/img1.jpeg',
-      '/images/DeluxeRoom/img2.jpeg',
+      '/images/DeluxeRoom/img%20(1).jpeg',
+      '/images/DeluxeRoom/img%20(2).jpeg',
     ],
   },
   {
@@ -18,9 +18,9 @@ const rooms = [
     description: 'Sophisticated and comfortable room featuring dedicated work space and upscale furnishings.',
     amenities: ['WiFi', 'AC', 'Work Desk', 'TV'],
     images: [
-      '/images/ExecutiveRoom/img1.jpeg',
-      '/images/ExecutiveRoom/img2.jpeg',
-      '/images/ExecutiveRoom/img3.jpeg',
+      '/images/ExecutiveRoom/img%20(1).jpeg',
+      '/images/ExecutiveRoom/img%20(2).jpeg',
+      '/images/ExecutiveRoom/img%20(3).jpeg',
     ],
   },
   {
@@ -28,9 +28,9 @@ const rooms = [
     description: 'Lavish suite featuring a private lounge, plush master bedroom, and premium hospitality.',
     amenities: ['WiFi', 'AC', 'Living Area', 'Mini Bar'],
     images: [
-      '/images/SuiteRoom/img1.jpeg',
-      '/images/SuiteRoom/img2.jpeg',
-      '/images/SuiteRoom/img3.jpeg',
+      '/images/SuiteRoom/img%20(1).jpeg',
+      '/images/SuiteRoom/img%20(2).jpeg',
+      '/images/SuiteRoom/img%20(3).jpeg',
     ],
   },
   {
@@ -38,11 +38,11 @@ const rooms = [
     description: 'Fully furnished two-bedroom apartment with living hall and kitchen, ideal for families.',
     amenities: ['2 Bedrooms', 'Kitchen', 'Living Hall', 'AC'],
     images: [
-      '/images/2BHK/img1.jpeg',
-      '/images/2BHK/img2.jpeg',
-      '/images/2BHK/img3.jpeg',
-      '/images/2BHK/img5.jpeg',
-      '/images/2BHK/img6.jpeg',
+      '/images/2BHK/img%20(1).jpeg',
+      '/images/2BHK/img%20(2).jpeg',
+      '/images/2BHK/img%20(3).jpeg',
+      '/images/2BHK/img%20(5).jpeg',
+      '/images/2BHK/img%20(6).jpeg',
     ],
   },
 ];
