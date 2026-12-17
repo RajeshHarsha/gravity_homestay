@@ -1,10 +1,17 @@
 'use client';
 
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, Phone, Mail } from 'lucide-react';
 import { openGmail } from '@/lib/utils';
 
+const STREET_VIEW_EMBED_URL = 'https://www.google.com/maps/embed?pb=!4v1797509223087!6m8!1m7!1sCAoSHENJQUJJaEFDRUc5Q0QyY3dtQ0N1cE1JLVBMSEc.!2m2!1d17.71623367479825!2d83.31604603219937!3f358.39942928516814!4f26.324072183863862!5f0.7820865974627469';
+const MAP_EMBED_URL = 'https://maps.google.com/maps?q=17.716228,83.316191&hl=en&z=17&output=embed';
+
+type MapViewMode = 'map' | 'street';
+
 export default function ContactSection() {
+  const [mapView, setMapView] = useState<MapViewMode>('map');
   return (
     <section id="contact" className="relative py-12 sm:py-16 px-4 w-full overflow-hidden scroll-mt-20 sm:scroll-mt-24" aria-labelledby="contact-heading">
       {/* Background effects */}
@@ -161,41 +168,93 @@ export default function ContactSection() {
             className="bg-white border-2 border-navy rounded-2xl p-5 sm:p-6 shadow-xl shadow-accent-gold/5 flex flex-col justify-between"
           >
             <div>
-              <h3 className="text-lg sm:text-xl font-semibold text-text-primary mb-1 flex items-center gap-2">
-                <span className="w-2 h-5 bg-accent-gold rounded-full inline-block" />
-                Find Us on Map
-              </h3>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-1">
+                <h3 className="text-lg sm:text-xl font-semibold text-text-primary flex items-center gap-2">
+                  <span className="w-2 h-5 bg-accent-gold rounded-full inline-block" />
+                  Find Us on Map
+                </h3>
+                {/* Segmented toggle */}
+                <div className="inline-flex self-start sm:self-auto bg-secondary-bg/60 border border-navy/15 rounded-lg p-1" role="tablist" aria-label="Map view options">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={mapView === 'map'}
+                    onClick={() => setMapView('map')}
+                    className={`px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors ${
+                      mapView === 'map'
+                        ? 'bg-navy text-white shadow-sm'
+                        : 'text-text-secondary hover:text-text-primary'
+                    }`}
+                  >
+                    Map View
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={mapView === 'street'}
+                    onClick={() => setMapView('street')}
+                    className={`px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors ${
+                      mapView === 'street'
+                        ? 'bg-navy text-white shadow-sm'
+                        : 'text-text-secondary hover:text-text-primary'
+                    }`}
+                  >
+                    360° View
+                  </button>
+                </div>
+              </div>
               <p className="text-text-secondary text-xs sm:text-sm mb-3">
-                Click anywhere on the map to open directions in Google Maps.
+                {mapView === 'map'
+                  ? 'Click anywhere on the map to open directions in Google Maps.'
+                  : 'Explore the surroundings in 360°.'}
               </p>
             </div>
 
-            <div className="relative w-full h-[220px] sm:h-[250px] md:h-[270px] rounded-xl overflow-hidden border border-navy/50">
-              <a
-                href="https://maps.app.goo.gl/gHJiABZtMzc38Nyw6"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative block w-full h-full cursor-pointer"
-                aria-label="Open Gravity Homestays location on Google Maps"
-              >
+            <div className="relative w-full h-72 rounded-xl overflow-hidden border border-navy/50">
+              {mapView === 'map' ? (
+                <a
+                  href="https://maps.app.goo.gl/gHJiABZtMzc38Nyw6"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group absolute inset-0 block cursor-pointer"
+                  aria-label="Open Gravity Homestays location on Google Maps"
+                >
+                  <iframe
+                    src={MAP_EMBED_URL}
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0 }}
+                    loading="lazy"
+                    allowFullScreen
+                    referrerPolicy="no-referrer-when-downgrade"
+                    title="Gravity Homestays Location Map"
+                    className="pointer-events-none w-full h-72"
+                  />
+                  {/* Hover overlay badge */}
+                  <div className="absolute inset-0 bg-primary-bg/0 group-hover:bg-primary-bg/20 transition-colors flex items-center justify-center">
+                    <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-primary-bg/95 text-accent-gold border border-accent-gold/40 px-3.5 py-1.5 rounded-lg text-xs font-medium shadow-lg flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5" />
+                      Open in Google Maps
+                    </span>
+                  </div>
+                </a>
+              ) : STREET_VIEW_EMBED_URL ? (
                 <iframe
-                  src="https://maps.google.com/maps?q=17.716228,83.316191&hl=en&z=17&output=embed"
+                  src={STREET_VIEW_EMBED_URL}
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
                   loading="lazy"
+                  allowFullScreen
                   referrerPolicy="no-referrer-when-downgrade"
-                  title="Gravity Homestays Location"
-                  className="pointer-events-none w-full h-full"
+                  title="Gravity Homestays 360° Street View"
+                  className="w-full h-72"
                 />
-                {/* Hover overlay badge */}
-                <div className="absolute inset-0 bg-primary-bg/0 group-hover:bg-primary-bg/20 transition-colors flex items-center justify-center">
-                  <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-primary-bg/95 text-accent-gold border border-accent-gold/40 px-3.5 py-1.5 rounded-lg text-xs font-medium shadow-lg flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5" />
-                    Open in Google Maps
-                  </span>
+              ) : (
+                <div className="w-full h-72 flex items-center justify-center bg-secondary-bg/40 text-text-secondary text-sm px-4 text-center">
+                  360° view coming soon — add your Street View embed URL to enable it.
                 </div>
-              </a>
+              )}
             </div>
           </motion.div>
         </div>
